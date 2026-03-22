@@ -66,11 +66,12 @@ def extract_audio_from_file(input_path: str, out_path: str) -> None:
 
 
 def transcribe_audio(audio_path: str, model_size: str = "base") -> str:
-    """Transcribe audio using OpenAI Whisper (runs locally)."""
-    import whisper
-    model = whisper.load_model(model_size)
-    result = model.transcribe(audio_path, fp16=False)
-    return result["text"].strip()
+    """Transcribe audio using OpenAI Whisper API."""
+    from openai import OpenAI
+    client = OpenAI()
+    with open(audio_path, "rb") as f:
+        result = client.audio.transcriptions.create(model="whisper-1", file=f)
+    return result.text.strip()
 
 
 def generate_summary_and_slides(transcript: str, video_url: str) -> tuple[str, list[dict]]:
